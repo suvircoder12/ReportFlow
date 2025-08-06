@@ -68,8 +68,8 @@ export default function Timeline() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="rainbow-shimmer w-16 h-16 rounded-full mx-auto mb-4"></div>
-          <p className="rainbow-text font-semibold">Loading your timeline... 🌈✨</p>
+          <div className="serene-gradient w-16 h-16 rounded-full mx-auto mb-4 animate-pulse"></div>
+          <p className="serene-text font-semibold">Loading your peaceful timeline... 🌿✨</p>
         </div>
       </div>
     );
@@ -99,16 +99,21 @@ export default function Timeline() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <h1 className="text-4xl md:text-6xl font-bold rainbow-text mb-4">
-            Your Healing Timeline 🌈
+          <h1 className="text-4xl md:text-6xl font-bold serene-text mb-4">
+            Your Healing Timeline 🌿
           </h1>
-          <p className="text-xl text-gray-600 mb-6">
-            Visualize your grief journey with colorful milestones and celebrate every step forward ✨
+          <p className="text-xl text-muted-foreground mb-6">
+            Visualize your grief journey with gentle milestones and celebrate every step forward ✨
           </p>
           
           <div className="max-w-md mx-auto">
-            <RainbowProgress value={progressPercentage} />
-            <p className="text-sm text-gray-500 mt-2">
+            <div className="serene-gradient rounded-full h-3 mb-2">
+              <div 
+                className="bg-white rounded-full h-full transition-all duration-300"
+                style={{ width: `${progressPercentage}%` }}
+              />
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">
               {completedMilestones.length} of {milestones?.length || 0} milestones completed 🎯
             </p>
           </div>
@@ -123,7 +128,7 @@ export default function Timeline() {
         >
           <Card className="glass-card border-0">
             <CardHeader>
-              <CardTitle className="text-center text-2xl rainbow-text">
+              <CardTitle className="text-center text-2xl serene-text">
                 Understanding Your Journey 🧭
               </CardTitle>
             </CardHeader>

@@ -23,15 +23,31 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table (required for Replit Auth)
+// User storage table with email/mobile authentication  
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").unique(),
+  mobile: varchar("mobile").unique(), 
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
+  isEmailVerified: boolean("is_email_verified").default(false),
+  isMobileVerified: boolean("is_mobile_verified").default(false),
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// OTP verification table
+export const otpVerifications = pgTable("otp_verifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email"),
+  mobile: varchar("mobile"),
+  otp: varchar("otp", { length: 6 }).notNull(),
+  type: varchar("type", { length: 20 }).notNull(), // 'email' or 'mobile'
+  purpose: varchar("purpose", { length: 20 }).notNull(), // 'login' or 'verify'
+  expiresAt: timestamp("expires_at").notNull(),
+  isUsed: boolean("is_used").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 // Grief journal entries
@@ -131,6 +147,11 @@ export const insertProgressReportSchema = createInsertSchema(progressReports).om
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
+
+// OTP types
+export type InsertOTPVerification = typeof otpVerifications.$inferInsert;
+export type OTPVerification = typeof otpVerifications.$inferSelect;
 export type InsertJournalEntry = z.infer<typeof insertJournalEntrySchema>;
 export type JournalEntry = typeof journalEntries.$inferSelect;
 export type InsertTimelineMilestone = z.infer<typeof insertTimelineMilestoneSchema>;

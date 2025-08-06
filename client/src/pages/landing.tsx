@@ -135,7 +135,7 @@ export default function Landing() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Link href="/timeline">
+              <Link href="/auth">
                 <Button
                   size="lg"
                   className="serene-gradient text-white text-lg px-8 py-3 rounded-full"

@@ -1,30 +1,20 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupOTPAuth, requireAuth } from "./otpAuth";
 import { insertJournalEntrySchema, insertTimelineMilestoneSchema, insertCommunityPostSchema, insertProgressReportSchema } from "@shared/schema";
 import { ZodError } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  await setupAuth(app);
+  // Setup OTP authentication
+  setupOTPAuth(app);
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // Auth routes are now handled by setupOTPAuth
 
-  // Journal routes
-  app.get('/api/journal', isAuthenticated, async (req: any, res) => {
+  // Journal routes - require authentication
+  app.get('/api/journal', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const entries = await storage.getUserJournalEntries(userId);
       res.json(entries);
     } catch (error) {
@@ -33,9 +23,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/journal', isAuthenticated, async (req: any, res) => {
+  app.post('/api/journal', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const entryData = insertJournalEntrySchema.parse({ ...req.body, userId });
       const entry = await storage.createJournalEntry(entryData);
       res.json(entry);
@@ -49,7 +39,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/journal/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/journal/:id', requireAuth, async (req: any, res) => {
     try {
       const { id } = req.params;
       const updateData = insertJournalEntrySchema.partial().parse(req.body);
@@ -65,7 +55,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/journal/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/journal/:id', requireAuth, async (req: any, res) => {
     try {
       const { id } = req.params;
       await storage.deleteJournalEntry(id);
@@ -88,9 +78,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/timeline', isAuthenticated, async (req: any, res) => {
+  app.post('/api/timeline', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const milestoneData = insertTimelineMilestoneSchema.parse({ ...req.body, userId });
       const milestone = await storage.createTimelineMilestone(milestoneData);
       res.json(milestone);
@@ -104,7 +94,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/timeline/:id/complete', isAuthenticated, async (req: any, res) => {
+  app.put('/api/timeline/:id/complete', requireAuth, async (req: any, res) => {
     try {
       const { id } = req.params;
       const milestone = await storage.completeTimelineMilestone(id);
@@ -127,9 +117,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/community', isAuthenticated, async (req: any, res) => {
+  app.post('/api/community', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const postData = insertCommunityPostSchema.parse({ ...req.body, userId });
       const post = await storage.createCommunityPost(postData);
       res.json(post);
@@ -167,9 +157,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Progress reports routes
-  app.get('/api/reports', isAuthenticated, async (req: any, res) => {
+  app.get('/api/reports', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const reports = await storage.getUserProgressReports(userId);
       res.json(reports);
     } catch (error) {
@@ -178,9 +168,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/reports/generate', isAuthenticated, async (req: any, res) => {
+  app.post('/api/reports/generate', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       // Generate automated report based on user's recent activity
       const journalEntries = await storage.getUserJournalEntries(userId);

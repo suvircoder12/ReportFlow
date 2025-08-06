@@ -5,8 +5,10 @@ import {
   communityPosts,
   progressReports,
   crisisResources,
+  otpVerifications,
   type User,
   type UpsertUser,
+  type InsertUser,
   type InsertJournalEntry,
   type JournalEntry,
   type InsertTimelineMilestone,
@@ -16,14 +18,25 @@ import {
   type InsertProgressReport,
   type ProgressReport,
   type CrisisResource,
+  type InsertOTPVerification,
+  type OTPVerification,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, count } from "drizzle-orm";
 
 export interface IStorage {
-  // User operations (required for Replit Auth)
+  // User operations 
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, user: Partial<InsertUser>): Promise<User>;
+  getUserByContact(type: 'email' | 'mobile', contact: string): Promise<User | undefined>;
+  
+  // OTP operations
+  createOTPVerification(otp: InsertOTPVerification): Promise<OTPVerification>;
+  verifyOTP(contact: string, otp: string, type: 'email' | 'mobile'): Promise<OTPVerification | undefined>;
+  markOTPAsUsed(id: string): Promise<void>;
+  cleanupExpiredOTPs(): Promise<void>;
   
   // Journal operations
   createJournalEntry(entry: InsertJournalEntry): Promise<JournalEntry>;
@@ -74,6 +87,70 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .returning();
+    return user;
+  }
+
+  async updateUser(id: string, userData: Partial<InsertUser>): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ ...userData, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async getUserByContact(type: 'email' | 'mobile', contact: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(type === 'email' ? eq(users.email, contact) : eq(users.mobile, contact));
+    return user;
+  }
+
+  // OTP operations
+  async createOTPVerification(otpData: InsertOTPVerification): Promise<OTPVerification> {
+    const [otp] = await db
+      .insert(otpVerifications)
+      .values(otpData)
+      .returning();
+    return otp;
+  }
+
+  async verifyOTP(contact: string, otp: string, type: 'email' | 'mobile'): Promise<OTPVerification | undefined> {
+    const [verification] = await db
+      .select()
+      .from(otpVerifications)
+      .where(
+        and(
+          type === 'email' ? eq(otpVerifications.email, contact) : eq(otpVerifications.mobile, contact),
+          eq(otpVerifications.otp, otp),
+          eq(otpVerifications.isUsed, false),
+          sql`${otpVerifications.expiresAt} > NOW()`
+        )
+      )
+      .orderBy(desc(otpVerifications.createdAt))
+      .limit(1);
+    return verification;
+  }
+
+  async markOTPAsUsed(id: string): Promise<void> {
+    await db
+      .update(otpVerifications)
+      .set({ isUsed: true })
+      .where(eq(otpVerifications.id, id));
+  }
+
+  async cleanupExpiredOTPs(): Promise<void> {
+    await db
+      .delete(otpVerifications)
+      .where(sql`${otpVerifications.expiresAt} <= NOW() OR ${otpVerifications.isUsed} = true`);
   }
 
   // Journal operations
