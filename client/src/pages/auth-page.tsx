@@ -29,17 +29,20 @@ export default function AuthPage() {
       return;
     }
 
-    // Validate mobile number format (should start with + and contain only digits and +)
+    // Validate mobile number format (more flexible for international numbers)
     if (authType === 'mobile') {
-      const mobileRegex = /^\+[1-9]\d{6,14}$/;
-      if (!mobileRegex.test(contact.trim())) {
+      const cleanNumber = contact.trim().replace(/[\s\-\(\)]/g, ''); // Remove spaces, dashes, parentheses
+      const mobileRegex = /^\+[1-9]\d{7,15}$/; // More flexible: 8-16 total digits after country code
+      if (!mobileRegex.test(cleanNumber)) {
         toast({
           title: "Invalid Mobile Number",
-          description: "Please enter a valid mobile number with country code (e.g., +1234567890)",
+          description: "Please enter a valid mobile number with country code. Examples: +1234567890, +447123456789, +919876543210",
           variant: "destructive",
         });
         return;
       }
+      // Use cleaned number for API call
+      setContact(cleanNumber);
     }
 
     // Validate email format
@@ -238,12 +241,13 @@ export default function AuthPage() {
                     <Label>Mobile Number</Label>
                     <Input
                       type="tel"
-                      placeholder="+1234567890 (include country code)"
+                      placeholder="+1234567890 (any country)"
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
                     />
-                    <div className="text-xs text-muted-foreground">
-                      Enter your mobile number with country code (e.g., +1 for US, +44 for UK, +91 for India, +86 for China)
+                    <div className="text-xs text-muted-foreground space-y-1">
+                      <div>Examples: +1234567890 (US), +447123456789 (UK), +919876543210 (India)</div>
+                      <div>Include country code, spaces and dashes will be removed automatically</div>
                     </div>
                   </div>
                 </TabsContent>

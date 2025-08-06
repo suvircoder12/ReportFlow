@@ -71,6 +71,11 @@ export function setupOTPAuth(app: Express) {
     try {
       const { type, contact, purpose } = sendOtpSchema.parse(req.body);
       
+      // Clean mobile number format
+      const cleanContact = type === 'mobile' 
+        ? contact.replace(/[\s\-\(\)]/g, '') // Remove formatting
+        : contact;
+      
       // Clean up expired OTPs first
       await storage.cleanupExpiredOTPs();
       
@@ -80,19 +85,19 @@ export function setupOTPAuth(app: Express) {
       
       // Store OTP in database
       await storage.createOTPVerification({
-        [type]: contact,
+        [type]: cleanContact,
         otp,
         type,
         purpose,
-        expiresAt: expiresAt.toISOString()
+        expiresAt
       });
       
       // Send OTP via appropriate method
       let sent = false;
       if (type === 'email') {
-        sent = await sendEmailOTP(contact, otp);
+        sent = await sendEmailOTP(cleanContact, otp);
       } else if (type === 'mobile') {
-        sent = await sendMobileOTP(contact, otp);
+        sent = await sendMobileOTP(cleanContact, otp);
       }
       
       if (!sent) {
@@ -117,8 +122,13 @@ export function setupOTPAuth(app: Express) {
     try {
       const { type, contact, otp, firstName, lastName } = verifyOtpSchema.parse(req.body);
       
+      // Clean contact format to match what was stored
+      const cleanContact = type === 'mobile' 
+        ? contact.replace(/[\s\-\(\)]/g, '') // Remove formatting
+        : contact;
+      
       // Verify OTP
-      const verification = await storage.verifyOTP(contact, otp, type);
+      const verification = await storage.verifyOTP(cleanContact, otp, type);
       if (!verification) {
         return res.status(400).json({ message: 'Invalid or expired OTP' });
       }
@@ -127,7 +137,7 @@ export function setupOTPAuth(app: Express) {
       await storage.markOTPAsUsed(verification.id);
       
       // Find or create user
-      let user = await storage.getUserByContact(type, contact);
+      let user = await storage.getUserByContact(type, cleanContact);
       if (!user) {
         // Create new user
         const userData: any = {
@@ -136,10 +146,10 @@ export function setupOTPAuth(app: Express) {
         };
         
         if (type === 'email') {
-          userData.email = contact;
+          userData.email = cleanContact;
           userData.isEmailVerified = true;
         } else {
-          userData.mobile = contact;
+          userData.mobile = cleanContact;
           userData.isMobileVerified = true;
         }
         
