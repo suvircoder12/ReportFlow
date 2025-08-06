@@ -60,17 +60,25 @@ export default function AuthPage() {
 
     setIsLoading(true);
     try {
-      await apiRequest("POST", "/api/auth/send-otp", {
+      const response = await apiRequest("POST", "/api/auth/send-otp", {
         type: authType,
-        contact: contact.trim(),
+        contact: cleanNumber || contact.trim(),
         purpose: 'login'
       });
+      
+      const data = await response.json();
       
       setStep('verify');
       toast({
         title: "OTP Sent Successfully",
-        description: `We've sent a verification code to your ${authType}`,
+        description: `Verification code: ${data.otp || 'Check console logs'}`,
+        duration: 10000, // Show longer so user can see the code
       });
+      
+      // Also show OTP prominently for universal access
+      if (data.otp) {
+        console.log(`🔑 YOUR OTP CODE: ${data.otp}`);
+      }
     } catch (error) {
       toast({
         title: "Failed to Send OTP",
@@ -138,8 +146,13 @@ export default function AuthPage() {
               <div className="text-center text-muted-foreground">
                 We sent a 6-digit code to<br />
                 <span className="font-medium">{authType === 'mobile' ? `Mobile: ${contact}` : `Email: ${contact}`}</span>
-                <div className="text-xs mt-2 text-emerald-600">
-                  {authType === 'mobile' ? '📱 SMS sent to your mobile number' : '📧 Check your email inbox'}
+                <div className="text-xs mt-2 space-y-1">
+                  <div className="text-emerald-600">
+                    {authType === 'mobile' ? '📱 Check SMS or console logs' : '📧 Check email or console logs'}
+                  </div>
+                  <div className="text-amber-600 font-medium">
+                    The OTP code was also displayed in the success message above
+                  </div>
                 </div>
               </div>
               

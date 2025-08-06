@@ -6,6 +6,8 @@ Healing Journey is a mental health support application designed to help users na
 
 Preferred communication style: Simple, everyday language.
 
+Authentication Requirements: Universal access without requiring external API keys or paid services. The platform should work for anyone worldwide without setup barriers.
+
 ## System Architecture
 
 ### Frontend Architecture
