@@ -1,27 +1,29 @@
-import { cn } from "@/lib/utils";
+import { Progress } from "@/components/ui/progress";
 
-interface RainbowProgressProps {
+interface SereneProgressProps {
   value: number;
   className?: string;
+  showLabel?: boolean;
 }
 
-export default function RainbowProgress({ value, className }: RainbowProgressProps) {
-  const clampedValue = Math.min(Math.max(value, 0), 100);
-  
+export function SereneProgress({ value, className = "", showLabel = true }: SereneProgressProps) {
   return (
-    <div className={cn("w-full", className)}>
-      <div className="relative h-3 bg-gray-200 rounded-full overflow-hidden">
+    <div className={`space-y-2 ${className}`}>
+      {showLabel && (
+        <div className="flex justify-between text-sm text-muted-foreground">
+          <span>Progress</span>
+          <span>{Math.round(value)}%</span>
+        </div>
+      )}
+      <div className="relative">
+        <Progress value={value} className="h-3" />
         <div 
-          className="h-full rainbow-gradient transition-all duration-500 ease-out"
-          style={{ width: `${clampedValue}%` }}
+          className="absolute top-0 left-0 h-full serene-gradient rounded-full transition-all duration-300"
+          style={{ width: `${value}%` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-full animate-pulse" />
-      </div>
-      <div className="flex justify-between text-xs text-gray-500 mt-1">
-        <span>0%</span>
-        <span className="rainbow-text font-semibold">{Math.round(clampedValue)}%</span>
-        <span>100%</span>
       </div>
     </div>
   );
 }
+
+export { SereneProgress as RainbowProgress };

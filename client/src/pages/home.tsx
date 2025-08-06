@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import Navigation from "@/components/navigation";
-import RainbowProgress from "@/components/rainbow-progress";
+import { Navigation } from "@/components/navigation";
+import { SereneProgress } from "@/components/rainbow-progress";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Link } from "wouter";
 import type { ProgressReport, JournalEntry, TimelineMilestone } from "@shared/schema";
@@ -49,8 +49,8 @@ export default function Home() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="rainbow-shimmer w-16 h-16 rounded-full mx-auto mb-4"></div>
-          <p className="rainbow-text font-semibold">Loading your healing space... ✨</p>
+          <div className="serene-gradient w-16 h-16 rounded-full mx-auto mb-4 animate-pulse"></div>
+          <p className="serene-text font-semibold">Loading your healing space... ✨</p>
         </div>
       </div>
     );
@@ -72,18 +72,18 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <h1 className="text-4xl md:text-6xl font-bold rainbow-text mb-4">
-            Welcome back, {user?.firstName || 'Beautiful Soul'} 🌅
+          <h1 className="text-4xl md:text-6xl font-bold serene-text mb-4">
+            Welcome back, {user?.firstName || 'Beautiful Soul'} 🌿
           </h1>
-          <p className="text-xl text-gray-600 mb-6">
-            Your healing journey continues with each step you take ✨💙
+          <p className="text-xl text-muted-foreground mb-6">
+            Your healing journey continues with each step you take ✨💛
           </p>
-          <RainbowProgress 
+          <SereneProgress 
             value={completedMilestones.length * 20} 
             className="max-w-md mx-auto"
           />
-          <p className="text-sm text-gray-500 mt-2">
-            Healing Progress: {completedMilestones.length} milestones completed 🎉
+          <p className="text-sm text-muted-foreground mt-2">
+            Healing Progress: {completedMilestones.length} milestones completed 🌸
           </p>
         </motion.div>
 
@@ -103,8 +103,8 @@ export default function Home() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-center">
-                <p className="text-gray-600 mb-4">Express your feelings with emojis and track your emotional journey</p>
-                <Button className="w-full rainbow-gradient text-white">
+                <p className="text-muted-foreground mb-4">Express your feelings gently and track your emotional journey</p>
+                <Button className="w-full serene-gradient text-white">
                   Start Writing 😌
                 </Button>
               </CardContent>

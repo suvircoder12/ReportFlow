@@ -11,7 +11,7 @@ import Journal from "@/pages/journal";
 import Timeline from "@/pages/timeline";
 import Community from "@/pages/community";
 import Resources from "@/pages/resources";
-import FloatingParticles from "@/components/floating-particles";
+import { FloatingParticles } from "@/components/floating-particles";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
