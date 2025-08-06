@@ -62,7 +62,7 @@ export default function AuthPage() {
     try {
       const response = await apiRequest("POST", "/api/auth/send-otp", {
         type: authType,
-        contact: cleanNumber || contact.trim(),
+        contact: contact.trim(),
         purpose: 'login'
       });
       
