@@ -2,11 +2,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FloatingParticles } from "@/components/floating-particles";
 import { motion } from "framer-motion";
+import { Link } from "wouter";
 
 export default function Landing() {
-  const handleLogin = () => {
-    window.location.href = "/api/login";
-  };
+  // Landing page is now public - no login required
 
   return (
     <div className="min-h-screen relative overflow-hidden">
@@ -30,13 +29,14 @@ export default function Landing() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            <Button
-              onClick={handleLogin}
-              size="lg"
-              className="serene-gradient text-white text-lg px-8 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
-            >
-              Begin Your Healing Journey 🌱
-            </Button>
+            <Link href="/timeline">
+              <Button
+                size="lg"
+                className="serene-gradient text-white text-lg px-8 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                Begin Your Healing Journey 🌱
+              </Button>
+            </Link>
           </motion.div>
         </motion.div>
 
@@ -135,13 +135,14 @@ export default function Landing() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Button
-                onClick={handleLogin}
-                size="lg"
-                className="serene-gradient text-white text-lg px-8 py-3 rounded-full"
-              >
-                Start Healing Today 🌸
-              </Button>
+              <Link href="/timeline">
+                <Button
+                  size="lg"
+                  className="serene-gradient text-white text-lg px-8 py-3 rounded-full"
+                >
+                  Start Healing Today 🌸
+                </Button>
+              </Link>
             </motion.div>
           </div>
         </motion.div>

@@ -37,20 +37,7 @@ export default function Community() {
   const [selectedStage, setSelectedStage] = useState("general");
   const [filterStage, setFilterStage] = useState<string>("all");
 
-  // Redirect if not authenticated
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
+  // Community is now public - no authentication required for viewing
 
   const { data: posts, isLoading: postsLoading } = useQuery<CommunityPost[]>({
     queryKey: ["/api/community", filterStage === "all" ? undefined : filterStage],

@@ -26,20 +26,7 @@ export default function Timeline() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  // Redirect if not authenticated
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
+  // Timeline is now public - no authentication required
 
   const { data: milestones, isLoading: milestonesLoading } = useQuery<TimelineMilestone[]>({
     queryKey: ["/api/timeline"],

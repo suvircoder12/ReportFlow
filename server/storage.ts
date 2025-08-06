@@ -36,6 +36,7 @@ export interface IStorage {
   getUserTimelineMilestones(userId: string): Promise<TimelineMilestone[]>;
   updateTimelineMilestone(id: string, milestone: Partial<InsertTimelineMilestone>): Promise<TimelineMilestone>;
   completeTimelineMilestone(id: string): Promise<TimelineMilestone>;
+  getPublicTimelineMilestones(): Promise<TimelineMilestone[]>;
   
   // Community operations
   createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost>;
@@ -138,6 +139,67 @@ export class DatabaseStorage implements IStorage {
       .where(eq(timelineMilestones.id, id))
       .returning();
     return completed;
+  }
+
+  async getPublicTimelineMilestones(): Promise<TimelineMilestone[]> {
+    // Return example/template timeline milestones for public viewing
+    return [
+      {
+        id: "public-1",
+        userId: "example",
+        title: "Initial Shock and Disbelief",
+        description: "The first days after loss feel surreal. Nothing seems real, and I keep expecting them to walk through the door.",
+        stage: "Denial",
+        isCompleted: false,
+        emoji: "😶",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: "public-2", 
+        userId: "example",
+        title: "Waves of Overwhelming Sadness",
+        description: "Grief comes in waves throughout the day. Sometimes I'm okay, then suddenly I'm not.",
+        stage: "Depression",
+        isCompleted: false,
+        emoji: "😔",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: "public-3",
+        userId: "example", 
+        title: "Finding Small Moments of Peace",
+        description: "Beginning to find brief moments where memories bring comfort instead of just pain.",
+        stage: "Acceptance",
+        isCompleted: false,
+        emoji: "🕊️",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: "public-4",
+        userId: "example",
+        title: "Anger at the Situation",
+        description: "Feeling angry that this had to happen. Why them? Why now? It's not fair.",
+        stage: "Anger",
+        isCompleted: false,
+        emoji: "😤",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: "public-5",
+        userId: "example",
+        title: "Trying to Make Deals",
+        description: "Wishing I could have done something different, made different choices to prevent this loss.",
+        stage: "Bargaining", 
+        isCompleted: false,
+        emoji: "🙏",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }
+    ];
   }
 
   // Community operations

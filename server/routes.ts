@@ -76,12 +76,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Timeline routes
-  app.get('/api/timeline', isAuthenticated, async (req: any, res) => {
+  // Timeline routes - PUBLIC for universal access
+  app.get('/api/timeline', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const milestones = await storage.getUserTimelineMilestones(userId);
-      res.json(milestones);
+      // For anonymous access, return shared/public timeline examples
+      const publicMilestones = await storage.getPublicTimelineMilestones();
+      res.json(publicMilestones);
     } catch (error) {
       console.error("Error fetching timeline milestones:", error);
       res.status(500).json({ message: "Failed to fetch timeline milestones" });
@@ -216,7 +216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Crisis resources routes
+  // Crisis resources routes - PUBLIC for universal access
   app.get('/api/crisis-resources', async (req, res) => {
     try {
       const { category } = req.query;

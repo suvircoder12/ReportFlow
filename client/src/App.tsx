@@ -14,21 +14,13 @@ import Resources from "@/pages/resources";
 import { FloatingParticles } from "@/components/floating-particles";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
-
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/journal" component={Journal} />
-          <Route path="/timeline" component={Timeline} />
-          <Route path="/community" component={Community} />
-          <Route path="/resources" component={Resources} />
-        </>
-      )}
+      <Route path="/" component={Landing} />
+      <Route path="/journal" component={Journal} />
+      <Route path="/timeline" component={Timeline} />
+      <Route path="/community" component={Community} />
+      <Route path="/resources" component={Resources} />
       <Route component={NotFound} />
     </Switch>
   );
