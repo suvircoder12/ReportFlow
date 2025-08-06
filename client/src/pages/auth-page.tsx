@@ -29,6 +29,32 @@ export default function AuthPage() {
       return;
     }
 
+    // Validate mobile number format (should start with + and contain only digits and +)
+    if (authType === 'mobile') {
+      const mobileRegex = /^\+[1-9]\d{6,14}$/;
+      if (!mobileRegex.test(contact.trim())) {
+        toast({
+          title: "Invalid Mobile Number",
+          description: "Please enter a valid mobile number with country code (e.g., +1234567890)",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
+    // Validate email format
+    if (authType === 'email') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(contact.trim())) {
+        toast({
+          title: "Invalid Email",
+          description: "Please enter a valid email address",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
     setIsLoading(true);
     try {
       await apiRequest("POST", "/api/auth/send-otp", {
@@ -108,7 +134,10 @@ export default function AuthPage() {
             <CardContent className="space-y-6">
               <div className="text-center text-muted-foreground">
                 We sent a 6-digit code to<br />
-                <span className="font-medium">{contact}</span>
+                <span className="font-medium">{authType === 'mobile' ? `Mobile: ${contact}` : `Email: ${contact}`}</span>
+                <div className="text-xs mt-2 text-emerald-600">
+                  {authType === 'mobile' ? '📱 SMS sent to your mobile number' : '📧 Check your email inbox'}
+                </div>
               </div>
               
               <div className="space-y-2">
@@ -209,10 +238,13 @@ export default function AuthPage() {
                     <Label>Mobile Number</Label>
                     <Input
                       type="tel"
-                      placeholder="+1 (555) 000-0000"
+                      placeholder="+1234567890 (include country code)"
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
                     />
+                    <div className="text-xs text-muted-foreground">
+                      Enter your mobile number with country code (e.g., +1 for US, +44 for UK, +91 for India, +86 for China)
+                    </div>
                   </div>
                 </TabsContent>
               </Tabs>
@@ -249,20 +281,20 @@ export default function AuthPage() {
           </p>
           <div className="mt-8 grid grid-cols-2 gap-4 text-sm">
             <div className="bg-white/10 rounded-lg p-4">
-              <div className="text-2xl mb-2">🤗</div>
-              <div>Anonymous Support</div>
+              <div className="text-2xl mb-2">🌍</div>
+              <div>Global Access</div>
             </div>
             <div className="bg-white/10 rounded-lg p-4">
-              <div className="text-2xl mb-2">🌱</div>
-              <div>Personal Growth</div>
+              <div className="text-2xl mb-2">📧</div>
+              <div>Email & Mobile</div>
             </div>
             <div className="bg-white/10 rounded-lg p-4">
-              <div className="text-2xl mb-2">💛</div>
-              <div>24/7 Resources</div>
+              <div className="text-2xl mb-2">🔒</div>
+              <div>Secure OTP</div>
             </div>
             <div className="bg-white/10 rounded-lg p-4">
               <div className="text-2xl mb-2">🕊️</div>
-              <div>Peaceful Community</div>
+              <div>Universal Support</div>
             </div>
           </div>
         </motion.div>
